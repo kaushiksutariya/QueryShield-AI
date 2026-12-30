@@ -1,0 +1,35 @@
+name: Public demo container
+on:
+  push:
+    paths:
+      - 'queryshield/**'
+      - '.github/workflows/demo-container.yml'
+  pull_request:
+    paths:
+      - 'queryshield/**'
+      - '.github/workflows/demo-container.yml'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t queryshield-demo queryshield
+      - name: Verify actual public demo
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm -d --name queryshield-smoke -p 127.0.0.1:10000:10000 queryshield-demo
+          trap 'docker stop queryshield-smoke >/dev/null 2>&1 || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://localhost:10000/api/v1/health > /tmp/qs-health.json; then break; fi
+            sleep 2
+          done
+          python3 -c 'import json; d=json.load(open("/tmp/qs-health.json")); assert d["publicDemo"] and d["maxSqlLength"]==8000'
+          curl -fsS http://localhost:10000/ | grep -q 'QueryShield AI'
+          curl -fsS -H 'Content-Type: application/json' -d '{"sql":"DELETE FROM dbo.SampleOrders;"}' http://localhost:10000/api/v1/analyze > /tmp/qs-risk.json
+          python3 -c 'import json; d=json.load(open("/tmp/qs-risk.json")); assert any(f["ruleId"] == "QS002" for f in d["findings"])'
+          curl -fsS -H 'Content-Type: application/json' -d '{"sql":"SELECT FROM;"}' http://localhost:10000/api/v1/analyze > /tmp/qs-parse.json
+          python3 -c 'import json; d=json.load(open("/tmp/qs-parse.json")); assert d["parseErrors"] and d["score"] is None'

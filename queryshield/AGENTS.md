@@ -1,0 +1,2 @@
+# QueryShield AI — development guidance
+Use .NET 10, ScriptDom AST visitors and React/TypeScript. Keep changes focused; test rule hits and misses. Report verified results and known limitations. Do not execute submitted SQL, log raw SQL, add production credentials, or claim unverified runtime safety. Preserve the unrelated portfolio files outside this directory. Review changes and run CI before a release.

@@ -1,0 +1,25 @@
+name: Incorrect rule result
+description: Report a false positive or false negative using synthetic SQL.
+title: "[Rule]: "
+body:
+  - type: input
+    id: rule
+    attributes:
+      label: Rule identifier and version
+      placeholder: QS001, 0.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal synthetic SQL
+      description: No employer code, real data, passwords or credentials.
+      render: sql
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Actual and expected behavior
+    validations:
+      required: true
