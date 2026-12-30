@@ -1,0 +1,46 @@
+name: Build and test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: queryshield
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet restore QueryShield.sln
+      - run: dotnet build QueryShield.sln --no-restore
+      - run: dotnet test QueryShield.sln --no-build
+      - name: CLI clean and high-risk policy checks
+        shell: bash
+        run: |
+          dotnet run --project src/QueryShield.Cli --no-build -- examples/filtered.sql --fail-on-high
+          set +e
+          dotnet run --project src/QueryShield.Cli --no-build -- examples/risky.sql --fail-on-high
+          code=$?
+          set -e
+          test "$code" -eq 1
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: queryshield/src/QueryShield.Web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+      - run: npm test
+      - run: npm run build

@@ -1,0 +1,17 @@
+bin/
+obj/
+.vs/
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.user
+TestResults/
+
+node_modules/
+dist/
+TestResults/
+*.user
+.env
+.env.*
