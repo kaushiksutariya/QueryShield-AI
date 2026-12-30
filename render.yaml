@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: queryshield-ai
+    runtime: docker
+    plan: free
+    branch: feature/queryshield-analysis-mvp
+    rootDir: queryshield
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health

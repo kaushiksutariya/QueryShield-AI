@@ -8,7 +8,7 @@ type Span = {line:number;column:number;offset:number;length:number};
 type Finding = {ruleId:string;severity:Severity;confidence:string;message:string;span:Span;recommendation:string};
 type Report = {schemaVersion:string;score:number|null;findingsTruncated:boolean;parseErrors:{number:number;line:number;column:number;offset:number}[];findings:Finding[]};
 const sample = "-- Synthetic sample: review, do not run.\nSELECT TOP (10) * FROM dbo.SampleOrders WITH (NOLOCK);\n\nUPDATE dbo.SampleOrders SET IsArchived = 1;\n\nDELETE FROM dbo.SampleOrders;";
-const MAX = 64000;
+const MAX = 8000;
 
 function App() {
   const [sql,setSql]=useState(sample);
@@ -40,7 +40,7 @@ function App() {
     if(file.size>MAX*4){setError("File exceeds the input limit.");return;}
     try {
       const value=await file.text();
-      if(value.length>MAX){setError("File exceeds 64,000 characters.");return;}
+      if(value.length>MAX){setError("File exceeds 8,000 characters.");return;}
       changeSql(value);
     } catch { setError("Unable to read this file."); }
     if(input.current) input.current.value="";
@@ -58,7 +58,7 @@ function App() {
   const findings=report?.findings.filter(f=>filter==="All"||f.severity===filter)??[];
   return <main>
     <header><div className="brand"><span className="logo">Q</span><div><h1>QueryShield AI</h1><p>SQL Server static analysis</p></div></div><a href="https://github.com/kaushiksutariya/QueryShield-AI">GitHub ↗</a></header>
-    <section className="intro"><h2>Review SQL before it runs.</h2><p>Check for risky SQL patterns with source-linked findings. Submitted SQL is parsed, never executed.</p></section>
+    <section className="intro"><h2>Review SQL before it runs.</h2><p>Check for risky SQL patterns with source-linked findings. Submitted SQL is parsed, never executed. Use synthetic examples; never submit confidential SQL or secrets.</p></section>
     <div className="workspace">
       <section className="panel source-panel">
         <div className="panel-head"><h3>SQL script</h3><div className="actions"><button onClick={()=>changeSql(sample)}>Sample</button><button onClick={()=>input.current?.click()}>Open file</button><input ref={input} hidden type="file" accept=".sql,.txt" onChange={e=>void upload(e.target.files?.[0])}/></div></div>
@@ -76,7 +76,7 @@ function App() {
         </>:<div className="empty"><h4>Ready to analyze</h4><p>Paste a T-SQL script or load the synthetic sample, then select Analyze SQL.</p></div>}
       </section>
     </div>
-    <footer>Local static review · SQL Server 2022 parser · No database connection · No automatic fixes</footer>
+    <footer>Static review · SQL Server 2022 parser · No database connection · No automatic fixes</footer>
   </main>;
 }
 createRoot(document.getElementById("root")!).render(<StrictMode><App/></StrictMode>);
